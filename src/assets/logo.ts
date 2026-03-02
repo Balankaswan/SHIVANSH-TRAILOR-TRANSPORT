@@ -1,26 +1,13 @@
-// BRC Company Logo - Bhavishya Road Carriers
-import logoImage from './IMG_8496.jpg';
+// Shivansh Trailor Transport Logo
+import logoImage from './IMG_8497.png';
 
-// Convert image to base64 for PDF generation
+// The imported image will be used in PDFs
 export const COMPANY_LOGO_BASE64 = logoImage;
 
-// Logo dimensions (optimized for BRC logo)
+// Logo dimensions optimized for the Shivansh logo
 export const LOGO_CONFIG = {
-  width: 50,
-  height: 20,
-  x: 15, // X position in PDF
-  y: 8   // Y position in PDF
-};
-
-// Function to load logo from file (for future use)
-export const loadLogoFromFile = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      resolve(result);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+  width: 40,
+  height: 25,
+  x: 15,
+  y: 8
 };

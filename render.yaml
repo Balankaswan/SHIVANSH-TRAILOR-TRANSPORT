@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: brc-backend
+    name: shivansh-trailor-backend
     env: node
     plan: free
     rootDir: backend
@@ -11,6 +11,8 @@ services:
         value: production
       - key: PORT
         value: 10000
+      - key: DB_NAME
+        value: shivash_transport
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

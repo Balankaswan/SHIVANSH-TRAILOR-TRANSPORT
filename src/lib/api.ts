@@ -1,8 +1,4 @@
-// API configuration and service layer for BRC backend
-const API_BASE_URL = 'http://127.0.0.1:5001/api';
-
-// For LAN access, you can override this by setting VITE_API_URL environment variable
-const API_URL = import.meta.env.VITE_API_URL || API_BASE_URL;
+export const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
 
 interface ApiResponse<T> {
   data?: T;
@@ -16,7 +12,7 @@ class ApiService {
   private pendingRequests: Map<string, Promise<any>> = new Map();
 
   constructor() {
-    this.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+    this.baseURL = API_URL;
     this.token = localStorage.getItem('auth_token');
   }
 
@@ -31,11 +27,11 @@ class ApiService {
   }
 
   private async request<T>(
-    endpoint: string, 
+    endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
-    
+
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...(options.headers as Record<string, string>),
@@ -82,20 +78,20 @@ class ApiService {
 
   // Authentication
   async login(email: string, password: string) {
-    const response = await this.request<{token: string, user: any}>('/auth/login', {
+    const response = await this.request<{ token: string, user: any }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    
+
     if (response.token) {
       this.setToken(response.token);
     }
-    
+
     return response;
   }
 
-  async register(userData: {name: string, email: string, password: string, role?: string}) {
-    return this.request<{token: string, user: any}>('/auth/register', {
+  async register(userData: { name: string, email: string, password: string, role?: string }) {
+    return this.request<{ token: string, user: any }>('/auth/register', {
       method: 'POST',
       body: JSON.stringify(userData),
     });
@@ -110,20 +106,20 @@ class ApiService {
   }
 
   async getProfile() {
-    return this.request<{user: any}>('/auth/profile');
+    return this.request<{ user: any }>('/auth/profile');
   }
 
   async createPODFile(data: any) {
-    return this.request<{podFile: any}>('/pod', {
+    return this.request<{ podFile: any }>('/pod', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   // Loading Slips
-  async getLoadingSlips(params?: {party?: string, vehicle_no?: string, supplier?: string, page?: number, limit?: number}) {
+  async getLoadingSlips(params?: { party?: string, vehicle_no?: string, supplier?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{loadingSlips: any[], total: number, totalPages: number}>(`/loading-slips${queryString}`);
+    return this.request<{ loadingSlips: any[], total: number, totalPages: number }>(`/loading-slips${queryString}`);
   }
 
   async getLoadingSlip(id: string) {
@@ -131,14 +127,14 @@ class ApiService {
   }
 
   async createLoadingSlip(data: any) {
-    return this.request<{loadingSlip: any}>('/loading-slips', {
+    return this.request<{ loadingSlip: any }>('/loading-slips', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateLoadingSlip(id: string, data: any) {
-    return this.request<{loadingSlip: any}>(`/loading-slips/${id}`, {
+    return this.request<{ loadingSlip: any }>(`/loading-slips/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -149,9 +145,9 @@ class ApiService {
   }
 
   // Bills
-  async getBills(params?: {status?: string, party?: string, vehicle_no?: string, page?: number, limit?: number}) {
+  async getBills(params?: { status?: string, party?: string, vehicle_no?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{bills: any[], total: number, totalPages: number}>(`/bills${queryString}`);
+    return this.request<{ bills: any[], total: number, totalPages: number }>(`/bills${queryString}`);
   }
 
   async getBill(id: string) {
@@ -159,14 +155,14 @@ class ApiService {
   }
 
   async createBill(data: any) {
-    return this.request<{bill: any}>('/bills', {
+    return this.request<{ bill: any }>('/bills', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateBill(id: string, data: any) {
-    return this.request<{bill: any}>(`/bills/${id}`, {
+    return this.request<{ bill: any }>(`/bills/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -176,17 +172,17 @@ class ApiService {
     return this.request(`/bills/${id}`, { method: 'DELETE' });
   }
 
-  async markBillAsReceived(id: string, data: {received_date: string, received_amount: number}) {
-    return this.request<{bill: any}>(`/bills/${id}/received`, {
+  async markBillAsReceived(id: string, data: { received_date: string, received_amount: number }) {
+    return this.request<{ bill: any }>(`/bills/${id}/received`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
   }
 
   // Memos
-  async getMemos(params?: {status?: string, supplier?: string, vehicle_no?: string, page?: number, limit?: number}) {
+  async getMemos(params?: { status?: string, supplier?: string, vehicle_no?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{memos: any[], total: number, totalPages: number}>(`/memos${queryString}`);
+    return this.request<{ memos: any[], total: number, totalPages: number }>(`/memos${queryString}`);
   }
 
   async getMemo(id: string) {
@@ -194,14 +190,14 @@ class ApiService {
   }
 
   async createMemo(data: any) {
-    return this.request<{memo: any}>('/memos', {
+    return this.request<{ memo: any }>('/memos', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateMemo(id: string, data: any) {
-    return this.request<{memo: any}>(`/memos/${id}`, {
+    return this.request<{ memo: any }>(`/memos/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -211,20 +207,20 @@ class ApiService {
     return this.request(`/memos/${id}`, { method: 'DELETE' });
   }
 
-  async markMemoAsPaid(id: string, data: {paid_date: string, paid_amount: number}) {
-    return this.request<{memo: any}>(`/memos/${id}/paid`, {
+  async markMemoAsPaid(id: string, data: { paid_date: string, paid_amount: number }) {
+    return this.request<{ memo: any }>(`/memos/${id}/paid`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
   }
 
   // Banking
-  async getBankingEntries(params?: {page?: number, limit?: number}): Promise<{ bankingEntries: any[]; total: number; totalPages: number }> {
+  async getBankingEntries(params?: { page?: number, limit?: number }): Promise<{ bankingEntries: any[]; total: number; totalPages: number }> {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
     return this.request(`/banking${queryString}`);
   }
 
-  async getCashbookEntries(params?: {page?: number, limit?: number}): Promise<{ cashbookEntries: any[]; total: number; totalPages: number; currentBalance: number }> {
+  async getCashbookEntries(params?: { page?: number, limit?: number }): Promise<{ cashbookEntries: any[]; total: number; totalPages: number; currentBalance: number }> {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
     return this.request(`/cashbook${queryString}`);
   }
@@ -236,15 +232,15 @@ class ApiService {
   async createBankingEntry(data: any) {
     // Create a unique key based on the data content only (no timestamp)
     const requestKey = `POST-/banking-${JSON.stringify(data)}`;
-    
+
     // Check if this exact request is already pending
     if (this.pendingRequests.has(requestKey)) {
       console.log('🚫 Duplicate banking entry request detected, returning existing promise');
       return this.pendingRequests.get(requestKey);
     }
-    
+
     // Create the request promise
-    const requestPromise = this.request<{bankingEntry: any}>('/banking', {
+    const requestPromise = this.request<{ bankingEntry: any }>('/banking', {
       method: 'POST',
       body: JSON.stringify(data),
     }).finally(() => {
@@ -253,16 +249,16 @@ class ApiService {
         this.pendingRequests.delete(requestKey);
       }, 1000);
     });
-    
+
     // Store the pending request
     this.pendingRequests.set(requestKey, requestPromise);
-    
+
     console.log('🚀 Creating new banking entry request:', requestKey);
     return requestPromise;
   }
 
   async createCashbookEntry(data: any) {
-    return this.request<{cashbookEntry: any}>('/cashbook', {
+    return this.request<{ cashbookEntry: any }>('/cashbook', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -273,7 +269,7 @@ class ApiService {
   }
 
   async updateBankingEntry(id: string, data: any) {
-    return this.request<{bankingEntry: any}>(`/banking/${id}`, {
+    return this.request<{ bankingEntry: any }>(`/banking/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -284,20 +280,20 @@ class ApiService {
   }
 
   // Parties
-  async getParties(params?: {search?: string, page?: number, limit?: number}) {
+  async getParties(params?: { search?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{parties: any[], total: number, totalPages: number}>(`/parties${queryString}`);
+    return this.request<{ parties: any[], total: number, totalPages: number }>(`/parties${queryString}`);
   }
 
   async createParty(data: any) {
-    return this.request<{party: any}>('/parties', {
+    return this.request<{ party: any }>('/parties', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateParty(id: string, data: any) {
-    return this.request<{party: any}>(`/parties/${id}`, {
+    return this.request<{ party: any }>(`/parties/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -307,28 +303,28 @@ class ApiService {
     return this.request(`/parties/${id}`, { method: 'DELETE' });
   }
 
-  async createPartyDebitNote(data: {party_name: string, amount: number, narration: string, date: string}) {
-    return this.request<{ledgerEntry: any}>('/parties/debit-note', {
+  async createPartyDebitNote(data: { party_name: string, amount: number, narration: string, date: string }) {
+    return this.request<{ ledgerEntry: any }>('/parties/debit-note', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   // Suppliers
-  async getSuppliers(params?: {search?: string, page?: number, limit?: number}) {
+  async getSuppliers(params?: { search?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{suppliers: any[], total: number, totalPages: number}>(`/suppliers${queryString}`);
+    return this.request<{ suppliers: any[], total: number, totalPages: number }>(`/suppliers${queryString}`);
   }
 
   async createSupplier(data: any) {
-    return this.request<{supplier: any}>('/suppliers', {
+    return this.request<{ supplier: any }>('/suppliers', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateSupplier(id: string, data: any) {
-    return this.request<{supplier: any}>(`/suppliers/${id}`, {
+    return this.request<{ supplier: any }>(`/suppliers/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -338,28 +334,28 @@ class ApiService {
     return this.request(`/suppliers/${id}`, { method: 'DELETE' });
   }
 
-  async createSupplierDebitNote(data: {supplier_name: string, amount: number, narration: string, date: string}) {
-    return this.request<{ledgerEntry: any}>('/suppliers/debit-note', {
+  async createSupplierDebitNote(data: { supplier_name: string, amount: number, narration: string, date: string }) {
+    return this.request<{ ledgerEntry: any }>('/suppliers/debit-note', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   // Vehicles
-  async getVehicles(params?: {ownership_type?: string, search?: string, page?: number, limit?: number}) {
+  async getVehicles(params?: { ownership_type?: string, search?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{vehicles: any[], total: number, totalPages: number}>(`/vehicles${queryString}`);
+    return this.request<{ vehicles: any[], total: number, totalPages: number }>(`/vehicles${queryString}`);
   }
 
   async createVehicle(data: any) {
-    return this.request<{vehicle: any}>('/vehicles', {
+    return this.request<{ vehicle: any }>('/vehicles', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateVehicle(id: string, data: any) {
-    return this.request<{vehicle: any}>(`/vehicles/${id}`, {
+    return this.request<{ vehicle: any }>(`/vehicles/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -370,9 +366,9 @@ class ApiService {
   }
 
   // Ledgers
-  async getLedgerEntries(params?: {ledger_type?: string, reference_name?: string, vehicle_no?: string, page?: number, limit?: number}) {
+  async getLedgerEntries(params?: { ledger_type?: string, reference_name?: string, vehicle_no?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '?limit=10000';
-    return this.request<{ledgerEntries: any[], total: number, totalPages: number}>(`/ledgers${queryString}`);
+    return this.request<{ ledgerEntries: any[], total: number, totalPages: number }>(`/ledgers${queryString}`);
   }
 
   async getLedgerSummary(referenceName: string, ledgerType?: string) {
@@ -381,7 +377,7 @@ class ApiService {
   }
 
   async createLedgerEntry(data: any) {
-    return this.request<{ledgerEntry: any}>('/ledgers', {
+    return this.request<{ ledgerEntry: any }>('/ledgers', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -393,30 +389,30 @@ class ApiService {
 
   // Fuel Management
   async getFuelWallets() {
-    return this.request<{wallets: any[]}>('/fuel/wallets');
+    return this.request<{ wallets: any[] }>('/fuel/wallets');
   }
 
   async createFuelWallet(data: any) {
-    return this.request<{wallet: any}>('/fuel/wallets', {
+    return this.request<{ wallet: any }>('/fuel/wallets', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateFuelWallet(id: string, data: any) {
-    return this.request<{wallet: any}>(`/fuel/wallets/${id}`, {
+    return this.request<{ wallet: any }>(`/fuel/wallets/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
   }
 
-  async getFuelTransactions(params?: {wallet_name?: string, vehicle_no?: string, type?: string, page?: number, limit?: number}) {
+  async getFuelTransactions(params?: { wallet_name?: string, vehicle_no?: string, type?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{transactions: any[], total: number, totalPages: number}>(`/fuel/transactions${queryString}`);
+    return this.request<{ transactions: any[], total: number, totalPages: number }>(`/fuel/transactions${queryString}`);
   }
 
   async createFuelTransaction(data: any) {
-    return this.request<{transaction: any}>('/fuel/transactions', {
+    return this.request<{ transaction: any }>('/fuel/transactions', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -435,7 +431,7 @@ class ApiService {
     allocated_by?: string,
     supplier_name?: string
   }) {
-    return this.request<{transaction: any, wallet: any}>('/fuel/allocate', {
+    return this.request<{ transaction: any, wallet: any }>('/fuel/allocate', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -446,13 +442,13 @@ class ApiService {
   }
 
   // POD Files
-  async getPODFiles(params?: {billNo?: string, vehicleNo?: string, party?: string, page?: number, limit?: number}) {
+  async getPODFiles(params?: { billNo?: string, vehicleNo?: string, party?: string, page?: number, limit?: number }) {
     const queryString = params ? '?' + new URLSearchParams(params as any).toString() : '';
-    return this.request<{podFiles: any[], total: number, totalPages: number}>(`/pod${queryString}`);
+    return this.request<{ podFiles: any[], total: number, totalPages: number }>(`/pod${queryString}`);
   }
 
   async uploadPODFile(data: any) {
-    return this.request<{podFile: any}>('/pod', {
+    return this.request<{ podFile: any }>('/pod', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -469,7 +465,7 @@ class ApiService {
     if (filters.date_to) params.append('date_to', filters.date_to);
     if (filters.bill_number) params.append('bill_number', filters.bill_number);
     if (filters.party_id) params.append('party_id', filters.party_id);
-    
+
     return this.request(`/party-commission-ledger?${params}`);
   }
 
@@ -478,7 +474,7 @@ class ApiService {
     if (filters.date_from) params.append('date_from', filters.date_from);
     if (filters.date_to) params.append('date_to', filters.date_to);
     if (filters.party_id) params.append('party_id', filters.party_id);
-    
+
     return this.request(`/party-commission-ledger/summary?${params}`);
   }
 
@@ -510,13 +506,13 @@ export type { ApiResponse };
 // Utility function to handle API errors
 export const handleApiError = (error: any) => {
   console.error('API Error:', error);
-  
+
   if (error.message?.includes('401') || error.message?.includes('Unauthorized')) {
     // Token expired or invalid
     apiService.clearToken();
     window.location.href = '/login';
     return 'Session expired. Please login again.';
   }
-  
+
   return error.message || 'An unexpected error occurred';
 };

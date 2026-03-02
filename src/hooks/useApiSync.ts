@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { apiService } from '../lib/api';
+import { apiService, API_URL } from '../lib/api';
 import { useDataStore } from '../lib/store';
 
 export const useApiSync = () => {
@@ -17,7 +17,7 @@ export const useApiSync = () => {
         if (!token) return;
 
         console.log('Starting comprehensive API sync...');
-        
+
         // Define handleSyncEvent here so we can reference it
         const handleSyncEvent = () => {
           console.log('Sync event received, scheduling refresh...');
@@ -31,13 +31,13 @@ export const useApiSync = () => {
             }
           }, 1000); // Increased delay and added debouncing
         };
-        
+
         // Store reference to current handleSyncEvent so we can remove it later
         (window as any).__cashbookSyncHandler = handleSyncEvent;
-        
+
         // Add listener for sync events from other components
         window.addEventListener('data-sync-required', handleSyncEvent);
-        
+
         // Fetch ALL data from API with high limits to ensure complete import
         const [
           billsResponse,
@@ -69,30 +69,30 @@ export const useApiSync = () => {
         if (billsResponse.status === 'fulfilled') {
           const fetchedBills = billsResponse.value.bills || [];
           const currentBills = store.bills;
-          
+
           console.log('💾 BILLS SYNC START');
           console.log('📊 MongoDB Bills Available:', fetchedBills.length);
           console.log('🏪 Current Store Bills:', currentBills.length);
-          
+
           // Check if a bill was recently created (within last 5 seconds)
           const recentBillCreation = localStorage.getItem('lastBillCreation');
           const isRecentCreation = recentBillCreation && (Date.now() - parseInt(recentBillCreation)) < 5000;
-          
+
           if (isRecentCreation) {
             console.log('⏳ Skipping bill sync - recent creation detected');
             return;
           }
-          
+
           if (fetchedBills.length === 0) {
             console.error('❌ NO BILLS FETCHED FROM MONGODB! Check API response.');
             console.log('API Response:', billsResponse.value);
           }
-          
+
           // ALWAYS ENSURE COMPLETE MONGODB DATA IS IMPORTED
           if (fetchedBills.length > 0) {
             // Create comprehensive ID mapping for both current and fetched bills
             const allBillsMap = new Map();
-            
+
             // First, add all current bills to preserve them
             currentBills.forEach(bill => {
               const billId = bill.id || (bill as any)._id || bill.bill_number;
@@ -100,7 +100,7 @@ export const useApiSync = () => {
                 allBillsMap.set(billId, bill);
               }
             });
-            
+
             // Then, add/update with MongoDB bills (this ensures MongoDB data is authoritative)
             fetchedBills.forEach(fetchedBill => {
               const billId = fetchedBill.id || (fetchedBill as any)._id || fetchedBill.bill_number;
@@ -113,17 +113,17 @@ export const useApiSync = () => {
                 allBillsMap.set(billId, billWithId);
               }
             });
-            
+
             // Convert map back to array, sorted by creation date (newest first)
             const completeBills = Array.from(allBillsMap.values()).sort((a, b) => {
               const dateA = new Date(a.created_at || a.date || 0).getTime();
               const dateB = new Date(b.created_at || b.date || 0).getTime();
               return dateB - dateA;
             });
-            
+
             // Update store with complete dataset
             store.setBills(completeBills);
-            
+
             console.log('✅ BILLS FULLY SYNCED');
             console.log('📈 Total Bills in Store:', completeBills.length);
             console.log('🔄 MongoDB Import Complete');
@@ -136,30 +136,30 @@ export const useApiSync = () => {
         if (memosResponse.status === 'fulfilled') {
           const fetchedMemos = memosResponse.value.memos || [];
           const currentMemos = store.memos;
-          
+
           console.log('💾 MEMOS SYNC START');
           console.log('📊 MongoDB Memos Available:', fetchedMemos.length);
           console.log('🏪 Current Store Memos:', currentMemos.length);
-          
+
           // Check if a memo was recently created (within last 5 seconds)
           const recentMemoCreation = localStorage.getItem('lastMemoCreation');
           const isRecentCreation = recentMemoCreation && (Date.now() - parseInt(recentMemoCreation)) < 5000;
-          
+
           if (isRecentCreation) {
             console.log('⏳ Skipping memo sync - recent creation detected');
             return;
           }
-          
+
           if (fetchedMemos.length === 0) {
             console.error('❌ NO MEMOS FETCHED FROM MONGODB! Check API response.');
             console.log('API Response:', memosResponse.value);
           }
-          
+
           // ALWAYS ENSURE COMPLETE MONGODB DATA IS IMPORTED
           if (fetchedMemos.length > 0) {
             // Create comprehensive ID mapping for both current and fetched memos
             const allMemosMap = new Map();
-            
+
             // First, add all current memos to preserve them
             currentMemos.forEach(memo => {
               const memoId = memo.id || (memo as any)._id || memo.memo_number;
@@ -167,7 +167,7 @@ export const useApiSync = () => {
                 allMemosMap.set(memoId, memo);
               }
             });
-            
+
             // Then, add/update with MongoDB memos (this ensures MongoDB data is authoritative)
             fetchedMemos.forEach(fetchedMemo => {
               const memoId = fetchedMemo.id || (fetchedMemo as any)._id || fetchedMemo.memo_number;
@@ -180,17 +180,17 @@ export const useApiSync = () => {
                 allMemosMap.set(memoId, memoWithId);
               }
             });
-            
+
             // Convert map back to array, sorted by creation date (newest first)
             const completeMemos = Array.from(allMemosMap.values()).sort((a, b) => {
               const dateA = new Date(a.created_at || a.date || 0).getTime();
               const dateB = new Date(b.created_at || b.date || 0).getTime();
               return dateB - dateA;
             });
-            
+
             // Update store with complete dataset
             store.setMemos(completeMemos);
-            
+
             console.log('✅ MEMOS FULLY SYNCED');
             console.log('📈 Total Memos in Store:', completeMemos.length);
             console.log('🔄 MongoDB Import Complete');
@@ -209,21 +209,21 @@ export const useApiSync = () => {
         if (loadingSlipsResponse.status === 'fulfilled') {
           const fetchedSlips = loadingSlipsResponse.value.loadingSlips || [];
           const currentSlips = store.loadingSlips;
-          
+
           console.log('💾 LOADING SLIPS SYNC START');
           console.log('📊 MongoDB Loading Slips Available:', fetchedSlips.length);
           console.log('🏪 Current Store Loading Slips:', currentSlips.length);
-          
+
           if (fetchedSlips.length === 0) {
             console.error('❌ NO LOADING SLIPS FETCHED FROM MONGODB! Check API response.');
             console.log('API Response:', loadingSlipsResponse.value);
           }
-          
+
           // ALWAYS ENSURE COMPLETE MONGODB DATA IS IMPORTED
           if (fetchedSlips.length > 0) {
             // Create comprehensive ID mapping for both current and fetched slips
             const allSlipsMap = new Map();
-            
+
             // First, add all current slips to preserve them
             currentSlips.forEach(slip => {
               const slipId = slip.id || (slip as any)._id || slip.slip_number;
@@ -231,7 +231,7 @@ export const useApiSync = () => {
                 allSlipsMap.set(slipId, slip);
               }
             });
-            
+
             // Then, add/update with MongoDB slips (this ensures MongoDB data is authoritative)
             fetchedSlips.forEach(fetchedSlip => {
               const slipId = fetchedSlip.id || (fetchedSlip as any)._id || fetchedSlip.slip_number;
@@ -244,17 +244,17 @@ export const useApiSync = () => {
                 allSlipsMap.set(slipId, slipWithId);
               }
             });
-            
+
             // Convert map back to array, sorted by creation date (newest first)
             const completeSlips = Array.from(allSlipsMap.values()).sort((a, b) => {
               const dateA = new Date(a.created_at || a.date || 0).getTime();
               const dateB = new Date(b.created_at || b.date || 0).getTime();
               return dateB - dateA;
             });
-            
+
             // Update store with complete dataset
             store.setLoadingSlips(completeSlips);
-            
+
             console.log('✅ LOADING SLIPS FULLY SYNCED');
             console.log('📈 Total Loading Slips in Store:', completeSlips.length);
             console.log('🔄 MongoDB Import Complete');
@@ -267,32 +267,32 @@ export const useApiSync = () => {
           // Check if banking entry was recently created (within last 5 seconds)
           const recentBankingCreation = localStorage.getItem('lastBankingCreation');
           const isRecentCreation = recentBankingCreation && (Date.now() - parseInt(recentBankingCreation)) < 5000;
-          
+
           // Only skip if we already have entries in store; never skip on an empty store (e.g., after refresh)
           if (isRecentCreation && store.bankingEntries.length > 0) {
             console.log('⏳ Skipping banking sync - recent creation detected and store already has entries');
           } else {
             const fetchedBankingEntries = bankingEntriesResponse.value.bankingEntries || [];
             console.log('🏦 Banking entries synced from backend:', fetchedBankingEntries.length);
-            
+
             // Normalize IDs for consistency
             const normalizedBankingEntries = fetchedBankingEntries.map((entry: any) => ({
               ...entry,
               id: entry.id || entry._id,
             }));
-            
+
             // Deduplicate banking entries by ID to prevent duplicates
             const uniqueBankingEntries = normalizedBankingEntries.filter((entry: any, index: number, self: any[]) => {
               const entryId = entry.id || entry._id;
               return index === self.findIndex((e: any) => (e.id || e._id) === entryId);
             });
-            
+
             console.log('🏦 Unique banking entries after deduplication:', uniqueBankingEntries.length);
             console.log('🧹 Database cleanup completed - removed duplicates from backend');
 
             // Merge with any local entries to avoid temporary loss if backend hasn’t caught up yet
             const mergedMap = new Map<string, any>();
-            
+
             // CRITICAL: Preserve ALL store entries first - never lose data!
             store.bankingEntries.forEach((entry: any) => {
               const entryId = entry.id || entry._id;
@@ -300,7 +300,7 @@ export const useApiSync = () => {
                 mergedMap.set(entryId, entry);
               }
             });
-            
+
             // Then update with backend entries - backend is authoritative for updated data
             uniqueBankingEntries.forEach((entry: any) => {
               const entryId = entry.id || entry._id;
@@ -312,10 +312,10 @@ export const useApiSync = () => {
                 }
               }
             });
-            
+
             const mergedBanking = Array.from(mergedMap.values());
             console.log('🏦 Banking entries merged - Store:', store.bankingEntries.length, '+ Backend:', uniqueBankingEntries.length, '= Total:', mergedBanking.length);
-            
+
             // Only update store if we actually have data or if store was empty
             if (mergedBanking.length > 0 || store.bankingEntries.length === 0) {
               store.setBankingEntries(mergedBanking);
@@ -329,31 +329,31 @@ export const useApiSync = () => {
           // Check if cashbook entry was recently created (within last 5 seconds)
           const recentCashbookCreation = localStorage.getItem('lastCashbookCreation');
           const isRecentCreation = recentCashbookCreation && (Date.now() - parseInt(recentCashbookCreation)) < 8000;
-          
+
           // Only skip if we already have entries in store; never skip on an empty store (e.g., after refresh)
           if (isRecentCreation && store.cashbookEntries.length > 0) {
             console.log('⏳ Skipping cashbook sync - recent creation detected and store already has entries');
           } else {
             const fetchedCashbookEntries = cashbookEntriesResponse.value.cashbookEntries || [];
             console.log('💰 Cashbook entries synced from backend:', fetchedCashbookEntries.length);
-            
+
             // Normalize IDs for consistency
             const normalizedCashbookEntries = fetchedCashbookEntries.map((entry: any) => ({
               ...entry,
               id: entry.id || entry._id,
             }));
-            
+
             // Deduplicate cashbook entries by ID to prevent duplicates
             const uniqueCashbookEntries = normalizedCashbookEntries.filter((entry: any, index: number, self: any[]) => {
               const entryId = entry.id || entry._id;
               return index === self.findIndex((e: any) => (e.id || e._id) === entryId);
             });
-            
+
             console.log('💰 Unique cashbook entries after deduplication:', uniqueCashbookEntries.length);
 
             // Merge with any local entries to avoid temporary loss if backend hasn’t caught up yet
             const mergedCashMap = new Map<string, any>();
-            
+
             // CRITICAL: Preserve ALL store entries first - never lose data!
             store.cashbookEntries.forEach((entry: any) => {
               const entryId = entry.id || entry._id;
@@ -361,7 +361,7 @@ export const useApiSync = () => {
                 mergedCashMap.set(entryId, entry);
               }
             });
-            
+
             // Then update with backend entries - backend is authoritative for updated data
             uniqueCashbookEntries.forEach((entry: any) => {
               const entryId = entry.id || entry._id;
@@ -373,10 +373,10 @@ export const useApiSync = () => {
                 }
               }
             });
-            
+
             const mergedCashbook = Array.from(mergedCashMap.values());
             console.log('💰 Cashbook entries merged - Store:', store.cashbookEntries.length, '+ Backend:', uniqueCashbookEntries.length, '= Total:', mergedCashbook.length);
-            
+
             // Only update store if we actually have data or if store was empty
             if (mergedCashbook.length > 0 || store.cashbookEntries.length === 0) {
               store.setCashbookEntries(mergedCashbook);
@@ -406,7 +406,7 @@ export const useApiSync = () => {
 
         if (vehiclesResponse.status === 'fulfilled') {
           const fetchedVehicles = vehiclesResponse.value.vehicles || [];
-          console.log('🚛 Vehicles synced from backend:', fetchedVehicles.length, 
+          console.log('🚛 Vehicles synced from backend:', fetchedVehicles.length,
             'Own vehicles:', fetchedVehicles.filter(v => v.ownership_type === 'own').length);
           // Clear all vehicles and replace with fresh data from backend
           store.setVehicles(fetchedVehicles);
@@ -438,7 +438,7 @@ export const useApiSync = () => {
           // Check if fuel allocation was recently created (within last 5 seconds)
           const recentFuelAllocation = localStorage.getItem('lastFuelAllocation');
           const isRecentAllocation = recentFuelAllocation && (Date.now() - parseInt(recentFuelAllocation)) < 8000;
-          
+
           if (isRecentAllocation) {
             console.log('⏳ Skipping fuel transactions sync - recent allocation detected');
           } else {
@@ -461,10 +461,8 @@ export const useApiSync = () => {
         eventSourceRef.current.close();
       }
 
-      const baseUrl = process.env.NODE_ENV === 'production' 
-        ? window.location.origin 
-        : 'http://localhost:5001';
-      
+      const baseUrl = API_URL.replace('/api', '');
+
       const eventSource = new EventSource(`${baseUrl}/api/sync/events`);
       eventSourceRef.current = eventSource;
 
@@ -476,7 +474,7 @@ export const useApiSync = () => {
       eventSource.onmessage = (event) => {
         try {
           const syncEvent = JSON.parse(event.data);
-          
+
           if (syncEvent.type === 'data_change') {
             console.log(`📡 Real-time change detected in ${syncEvent.collection}`);
             // Trigger data sync when changes are detected
@@ -490,7 +488,7 @@ export const useApiSync = () => {
       eventSource.onerror = () => {
         console.error('❌ Real-time sync error');
         setIsRealTimeConnected(false);
-        
+
         // Attempt to reconnect after 5 seconds
         setTimeout(() => {
           if (eventSourceRef.current?.readyState === EventSource.CLOSED) {
@@ -502,10 +500,10 @@ export const useApiSync = () => {
 
     // Store reference to syncData so handleSyncEvent can call it
     syncDataRef.current = syncData;
-    
+
     syncData();
     connectToRealTimeSync();
-    
+
     // Cleanup event listener and EventSource
     return () => {
       // Clean up sync timeout
@@ -513,14 +511,14 @@ export const useApiSync = () => {
         clearTimeout(syncTimeoutRef.current);
         syncTimeoutRef.current = null;
       }
-      
+
       // Remove event listener using stored reference
       const handler = (window as any).__cashbookSyncHandler;
       if (handler) {
         window.removeEventListener('data-sync-required', handler);
         delete (window as any).__cashbookSyncHandler;
       }
-      
+
       if (eventSourceRef.current) {
         eventSourceRef.current.close();
         eventSourceRef.current = null;
@@ -584,8 +582,8 @@ export const useApiSync = () => {
       console.error(`Failed to create ${type}:`, error);
       // Show user-friendly error message
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      window.dispatchEvent(new CustomEvent('sync-error', { 
-        detail: { type: 'create', entity: type, error: errorMessage } 
+      window.dispatchEvent(new CustomEvent('sync-error', {
+        detail: { type: 'create', entity: type, error: errorMessage }
       }));
       throw error;
     }
@@ -635,8 +633,8 @@ export const useApiSync = () => {
     } catch (error) {
       console.error(`Failed to update ${type}:`, error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      window.dispatchEvent(new CustomEvent('sync-error', { 
-        detail: { type: 'update', entity: type, error: errorMessage } 
+      window.dispatchEvent(new CustomEvent('sync-error', {
+        detail: { type: 'update', entity: type, error: errorMessage }
       }));
       throw error;
     }
@@ -686,8 +684,8 @@ export const useApiSync = () => {
     } catch (error) {
       console.error(`Failed to delete ${type}:`, error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      window.dispatchEvent(new CustomEvent('sync-error', { 
-        detail: { type: 'delete', entity: type, error: errorMessage } 
+      window.dispatchEvent(new CustomEvent('sync-error', {
+        detail: { type: 'delete', entity: type, error: errorMessage }
       }));
       throw error;
     }

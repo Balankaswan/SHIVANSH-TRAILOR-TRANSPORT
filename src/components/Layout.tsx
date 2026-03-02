@@ -33,9 +33,9 @@ const Layout: React.FC<LayoutProps> = ({ children, currentPage, onNavigate }) =>
         <div className="p-6 border-b">
           <div className="flex items-center space-x-3">
             <div className="w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden">
-              <img 
-                src={COMPANY_LOGO_BASE64} 
-                alt="BRC Logo" 
+              <img
+                src={COMPANY_LOGO_BASE64}
+                alt="BRC Logo"
                 className="w-full h-full object-contain"
                 onError={(e) => {
                   // Fallback to truck icon if logo fails to load
@@ -49,12 +49,12 @@ const Layout: React.FC<LayoutProps> = ({ children, currentPage, onNavigate }) =>
               </div>
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gray-900">BHAVISHYA ROAD</h1>
-              <p className="text-sm text-gray-600">CARRIERS</p>
+              <h1 className="text-lg font-bold text-gray-900 leading-tight">SHIVANSH TRAILOR</h1>
+              <p className="text-sm text-gray-600">TRANSPORT</p>
             </div>
           </div>
         </div>
-        
+
         <nav className="p-4">
           <ul className="space-y-2">
             {menuItems.map((item) => {
@@ -63,11 +63,10 @@ const Layout: React.FC<LayoutProps> = ({ children, currentPage, onNavigate }) =>
                 <li key={item.id}>
                   <button
                     onClick={() => onNavigate(item.id)}
-                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                      currentPage === item.id
-                        ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
-                        : 'text-gray-700 hover:bg-gray-50'
-                    }`}
+                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${currentPage === item.id
+                      ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
+                      : 'text-gray-700 hover:bg-gray-50'
+                      }`}
                   >
                     <Icon className="w-5 h-5" />
                     <span className="font-medium">{item.label}</span>
@@ -84,15 +83,11 @@ const Layout: React.FC<LayoutProps> = ({ children, currentPage, onNavigate }) =>
         <header className="bg-white shadow-sm border-b px-6 py-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold text-gray-900">
-              Bhavishya Road Carriers - Logistics Management
+              Shivansh Trailor Transport - Logistics Management
             </h2>
-            <div className="flex items-center space-x-2 text-sm text-green-600">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <span>LAN Mode - Real-time Sync Active</span>
-            </div>
           </div>
         </header>
-        
+
         <main className="flex-1 p-6">
           {children}
         </main>

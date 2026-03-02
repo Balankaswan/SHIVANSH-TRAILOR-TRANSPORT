@@ -4,6 +4,7 @@ import { useDataStore } from '../../lib/store';
 import { apiService } from '../../lib/api';
 import { formatCurrency } from '../../utils/numberGenerator';
 import { SORTED_CITIES } from '../../data/cities';
+import { COMPANY_IDENTITY } from '../../config/companyConfig';
 import type { LoadingSlip } from '../../types';
 
 interface LoadingSlipFormProps {
@@ -47,7 +48,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
     driver_name: '',
     driver_phone: ''
   });
-  
+
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
   const [showSupplierDropdown, setShowSupplierDropdown] = useState(false);
   const [showVehicleDropdown, setShowVehicleDropdown] = useState(false);
@@ -65,10 +66,10 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
       .map(slip => slip.material)
       .filter(material => material && material.trim() !== '')
       .map(material => material.toUpperCase().trim());
-    
+
     // Remove duplicates and add common materials
     const uniqueMaterials = [...new Set(materials)];
-    
+
     // Add common transport materials if not already present
     const commonMaterials = [
       'STEEL COILS', 'IRON ORE', 'COAL', 'CEMENT', 'MACHINERY', 'AUTOMOBILE PARTS',
@@ -76,13 +77,13 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
       'CONSTRUCTION MATERIAL', 'ELECTRONICS', 'PLASTIC GOODS', 'PAPER PRODUCTS',
       'METAL SHEETS', 'PIPES', 'TILES', 'MARBLE', 'GRANITE', 'WOOD PRODUCTS'
     ];
-    
+
     commonMaterials.forEach(material => {
       if (!uniqueMaterials.includes(material)) {
         uniqueMaterials.push(material);
       }
     });
-    
+
     return uniqueMaterials.sort();
   }, [loadingSlips]);
 
@@ -130,32 +131,31 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     // Prevent double submission
     if (isSubmitting) {
       console.log('⚠️ Submission already in progress, ignoring...');
       return;
     }
-    
+
     setIsSubmitting(true);
     console.log('📝 Starting loading slip submission...');
-    
+
     // Auto-create vehicle if it doesn't exist
     if (!vehicles.find(v => v.vehicle_no === formData.vehicle_no)) {
-      const isOwnVehicle = formData.supplier.toLowerCase().includes('bhavishya') || 
-                          formData.supplier.toLowerCase().includes('brc') ||
-                          formData.supplier === 'Self' ||
-                          formData.supplier === 'Own';
-      
+      const isOwnVehicle = formData.supplier.toLowerCase().includes('shivash') ||
+        formData.supplier === 'Self' ||
+        formData.supplier === 'Own';
+
       const newVehicle = {
         vehicle_no: formData.vehicle_no.trim(),
         vehicle_type: 'Truck',
         ownership_type: (isOwnVehicle ? 'own' : 'market') as 'own' | 'market',
-        owner_name: isOwnVehicle ? 'Bhavishya Road Carriers' : formData.supplier,
+        owner_name: isOwnVehicle ? COMPANY_IDENTITY.name : formData.supplier,
         driver_name: '',
         driver_phone: ''
       };
-      
+
       // Save to backend first, then add to local store - AWAIT to ensure persistence
       try {
         const response = await apiService.createVehicle(newVehicle);
@@ -174,10 +174,10 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
         console.log('⚠️ Vehicle created locally only (backend failed):', localVehicle);
       }
     }
-    
+
     const balance = formData.freight - formData.advance;
     const total_freight = formData.freight + formData.rto;
-    
+
     try {
       onSubmit({
         ...formData,
@@ -218,19 +218,19 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
     if (newPartyName.trim() && !isAddingParty) {
       setIsAddingParty(true);
       console.log('🏢 Adding new party:', newPartyName.trim());
-      
+
       const newParty = {
         name: newPartyName.trim(),
         contact: '',
         address: ''
       };
-      
+
       try {
         // Save to backend first, then add to local store
         const response = await apiService.createParty(newParty);
         addParty(response.party);
         console.log('✅ Party auto-created and saved to backend:', response.party);
-        
+
         setFormData(prev => ({ ...prev, party: newPartyName.trim() }));
         setNewPartyName('');
         setShowNewPartyForm(false);
@@ -245,7 +245,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
         };
         addParty(localParty);
         console.log('⚠️ Party created locally only (backend failed):', localParty);
-        
+
         setFormData(prev => ({ ...prev, party: newPartyName.trim() }));
         setNewPartyName('');
         setShowNewPartyForm(false);
@@ -259,19 +259,19 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
     if (newSupplierName.trim() && !isAddingSupplier) {
       setIsAddingSupplier(true);
       console.log('🚚 Adding new supplier:', newSupplierName.trim());
-      
+
       const newSupplier = {
         name: newSupplierName.trim(),
         contact: '',
         address: ''
       };
-      
+
       try {
         // Save to backend first, then add to local store
         const response = await apiService.createSupplier(newSupplier);
         addSupplier(response.supplier);
         console.log('✅ Supplier auto-created and saved to backend:', response.supplier);
-        
+
         setFormData(prev => ({ ...prev, supplier: newSupplierName.trim() }));
         setNewSupplierName('');
         setShowNewSupplierForm(false);
@@ -286,7 +286,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
         };
         addSupplier(localSupplier);
         console.log('⚠️ Supplier created locally only (backend failed):', localSupplier);
-        
+
         setFormData(prev => ({ ...prev, supplier: newSupplierName.trim() }));
         setNewSupplierName('');
         setShowNewSupplierForm(false);
@@ -300,18 +300,18 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
     if (newVehicleData.vehicle_no.trim() && !isAddingVehicle) {
       setIsAddingVehicle(true);
       console.log('🚗 Adding new vehicle:', newVehicleData.vehicle_no.trim());
-      
+
       const newVehicle = {
         ...newVehicleData,
         vehicle_no: newVehicleData.vehicle_no.trim(),
       };
-      
+
       try {
         // Save to backend first, then add to local store
         const response = await apiService.createVehicle(newVehicle);
         addVehicle(response.vehicle);
         console.log('✅ Vehicle auto-created and saved to backend:', response.vehicle);
-        
+
         setFormData(prev => ({ ...prev, vehicle_no: newVehicleData.vehicle_no.trim() }));
         setNewVehicleData({
           vehicle_no: '',
@@ -333,7 +333,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
         };
         addVehicle(localVehicle);
         console.log('⚠️ Vehicle created locally only (backend failed):', localVehicle);
-        
+
         setFormData(prev => ({ ...prev, vehicle_no: newVehicleData.vehicle_no.trim() }));
         setNewVehicleData({
           vehicle_no: '',
@@ -362,12 +362,12 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
       }
       return acc;
     }, []);
-    
+
     // If no search term, return all unique options
     if (!searchTerm || searchTerm.trim() === '') {
       return uniqueOptions;
     }
-    
+
     return uniqueOptions.filter((option: any) => {
       const optionText = typeof option === 'string' ? option : option.vehicle_no || option.name || '';
       return optionText.toLowerCase().includes(searchTerm.toLowerCase());
@@ -431,7 +431,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
                   className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
-                <ChevronDown 
+                <ChevronDown
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer"
                   onClick={() => setShowPartyDropdown(!showPartyDropdown)}
                 />
@@ -478,7 +478,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
                   className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
-                <ChevronDown 
+                <ChevronDown
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer"
                   onClick={() => setShowVehicleDropdown(!showVehicleDropdown)}
                 />
@@ -493,11 +493,10 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
                         <div className="flex items-center space-x-2">
                           <span>{typeof vehicle === 'string' ? vehicle : vehicle.vehicle_no}</span>
                           {typeof vehicle !== 'string' && (
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
-                              vehicle.ownership_type === 'own' 
-                                ? 'bg-green-100 text-green-800' 
-                                : 'bg-blue-100 text-blue-800'
-                            }`}>
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${vehicle.ownership_type === 'own'
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-blue-100 text-blue-800'
+                              }`}>
                               {vehicle.ownership_type === 'own' ? 'Own Vehicle' : 'Market Vehicle'}
                             </span>
                           )}
@@ -536,7 +535,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
                   className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
-                <ChevronDown 
+                <ChevronDown
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer"
                   onClick={() => setShowSupplierDropdown(!showSupplierDropdown)}
                 />
@@ -583,7 +582,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
                   className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
-                <ChevronDown 
+                <ChevronDown
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer"
                   onClick={() => setShowFromDropdown(!showFromDropdown)}
                 />
@@ -616,7 +615,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
                   className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   required
                 />
-                <ChevronDown 
+                <ChevronDown
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer"
                   onClick={() => setShowToDropdown(!showToDropdown)}
                 />
@@ -652,7 +651,7 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
                   className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   placeholder="e.g., Steel Coils, Iron Ore"
                 />
-                <ChevronDown 
+                <ChevronDown
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 cursor-pointer"
                   onClick={() => setShowMaterialDropdown(!showMaterialDropdown)}
                 />
@@ -809,14 +808,13 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={`px-6 py-2 text-white rounded-lg transition-colors ${
-                  isSubmitting 
-                    ? 'bg-gray-400 cursor-not-allowed' 
-                    : 'bg-blue-600 hover:bg-blue-700'
-                }`}
+                className={`px-6 py-2 text-white rounded-lg transition-colors ${isSubmitting
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
               >
-                {isSubmitting 
-                  ? '⏳ Submitting...' 
+                {isSubmitting
+                  ? '⏳ Submitting...'
                   : `${initialData ? 'Update' : 'Create'} Loading Slip`
                 }
               </button>
@@ -852,11 +850,10 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
               <button
                 type="button"
                 onClick={handleAddNewParty}
-                className={`px-4 py-2 text-white rounded-lg ${
-                  isAddingParty || !newPartyName.trim()
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700'
-                }`}
+                className={`px-4 py-2 text-white rounded-lg ${isAddingParty || !newPartyName.trim()
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
                 disabled={isAddingParty || !newPartyName.trim()}
               >
                 {isAddingParty ? '⏳ Adding...' : 'Add Party'}
@@ -893,11 +890,10 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
               <button
                 type="button"
                 onClick={handleAddNewSupplier}
-                className={`px-4 py-2 text-white rounded-lg ${
-                  isAddingSupplier || !newSupplierName.trim()
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700'
-                }`}
+                className={`px-4 py-2 text-white rounded-lg ${isAddingSupplier || !newSupplierName.trim()
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
                 disabled={isAddingSupplier || !newSupplierName.trim()}
               >
                 {isAddingSupplier ? '⏳ Adding...' : 'Add Supplier'}
@@ -1002,11 +998,10 @@ const LoadingSlipForm: React.FC<LoadingSlipFormProps> = ({ initialData, nextSlip
               <button
                 type="button"
                 onClick={handleAddNewVehicle}
-                className={`px-4 py-2 text-white rounded-lg ${
-                  isAddingVehicle || !newVehicleData.vehicle_no.trim()
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-blue-600 hover:bg-blue-700'
-                }`}
+                className={`px-4 py-2 text-white rounded-lg ${isAddingVehicle || !newVehicleData.vehicle_no.trim()
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-blue-600 hover:bg-blue-700'
+                  }`}
                 disabled={isAddingVehicle || !newVehicleData.vehicle_no.trim()}
               >
                 {isAddingVehicle ? '⏳ Adding...' : 'Add Vehicle'}

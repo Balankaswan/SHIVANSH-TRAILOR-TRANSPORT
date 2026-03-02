@@ -81,7 +81,7 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
   // Use only PartyCommissionLedger entries - avoid duplicates from general ledger
   const commissionEntries = useMemo(() => {
     console.log('🔍 PartyCommissionLedger - PartyCommissionLedger entries:', partyCommissionEntries.length);
-    
+
     // Convert PartyCommissionLedger entries to match the expected format
     const convertedPartyCommissionEntries = partyCommissionEntries.map(entry => ({
       id: entry._id || entry.id,
@@ -97,10 +97,10 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
       balance: 0,
       source_type: entry.reference_type || 'bill'
     }));
-    
+
     console.log('🔍 Converted party commission entries:', convertedPartyCommissionEntries.length);
     console.log('🔍 Sample entries:', convertedPartyCommissionEntries.slice(0, 3));
-    
+
     return convertedPartyCommissionEntries;
   }, [partyCommissionEntries]);
 
@@ -110,8 +110,8 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
 
     // Filter by party - check both reference_id and reference_name
     if (filters.partyId) {
-      filtered = filtered.filter(entry => 
-        entry.reference_id === filters.partyId || 
+      filtered = filtered.filter(entry =>
+        entry.reference_id === filters.partyId ||
         entry.reference_name === filters.partyId ||
         (entry.reference_name && entry.reference_name.toLowerCase().includes(filters.partyId.toLowerCase()))
       );
@@ -128,7 +128,7 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
     // Filter by search term
     if (filters.searchTerm) {
       const searchLower = filters.searchTerm.toLowerCase();
-      filtered = filtered.filter(entry => 
+      filtered = filtered.filter(entry =>
         (entry.description || '').toLowerCase().includes(searchLower) ||
         (entry.reference_name || '').toLowerCase().includes(searchLower)
       );
@@ -143,7 +143,7 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
     const totalCredits = filteredEntries.reduce((sum, entry) => sum + entry.credit, 0);
     const totalDebits = filteredEntries.reduce((sum, entry) => sum + entry.debit, 0);
     const uniqueParties = new Set(filteredEntries.map(entry => entry.reference_id));
-    
+
     return {
       totalCredits,
       totalDebits,
@@ -159,11 +159,11 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
 
     commissionEntries.forEach(entry => {
       // Find party by name instead of ID since entries use party names
-      const party = parties.find(p => 
-        p.name === entry.reference_name || 
+      const party = parties.find(p =>
+        p.name === entry.reference_name ||
         p.id === entry.reference_id
       );
-      
+
       // If no party found in master list, create a temporary party object
       const partyToUse = party || {
         id: entry.reference_name || entry.reference_id,
@@ -188,7 +188,7 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
       const info = partyMap.get(partyKey)!;
       info.totalDebits += entry.debit;
       info.entryCount += 1;
-      
+
       // Update last entry date if this entry is more recent
       if (new Date(entry.date) > new Date(info.lastEntryDate)) {
         info.lastEntryDate = entry.date;
@@ -201,10 +201,10 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
   // Calculate running balance for entries (credits increase, debits decrease the balance)
   const entriesWithRunningBalance = useMemo(() => {
     let runningBalance = 0;
-    
+
     // Sort entries by date (oldest first) for proper running balance calculation
     const sortedEntries = [...filteredEntries].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-    
+
     const entriesWithBalance = sortedEntries.map((entry) => {
       runningBalance += entry.credit - entry.debit; // Credits add, debits subtract
       return {
@@ -212,7 +212,7 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
         running_balance: runningBalance
       };
     });
-    
+
     // Return in reverse order (newest first) for display
     return entriesWithBalance.reverse();
   }, [filteredEntries]);
@@ -273,28 +273,28 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
 
     try {
       console.log('🔄 Starting Professional Party Commission PDF export...');
-      
+
       const { generatePartyCommissionPDF, testPartyCommissionPDFLibraries } = await import('../utils/partyCommissionPdf');
-      
+
       // Test libraries first
       console.log('🧪 Testing libraries before PDF generation...');
       const librariesWork = testPartyCommissionPDFLibraries();
       if (!librariesWork) {
         throw new Error('Required libraries (jsPDF) are not working properly');
       }
-      
+
       const partyName = selectedParty ? selectedParty.name : 'All Parties';
-      
+
       // Sort entries by date (oldest first, latest last) for proper chronological order
       const sortedEntries = [...filteredEntries].sort((a, b) => {
         const dateA = new Date(a.date).getTime();
         const dateB = new Date(b.date).getTime();
         return dateA - dateB; // Ascending order (oldest to newest)
       });
-      
+
       console.log(`📅 Sorted ${sortedEntries.length} entries chronologically for PDF`);
-      
-      const doc = generatePartyCommissionPDF({
+
+      const doc = await generatePartyCommissionPDF({
         partyName: partyName,
         entries: sortedEntries, // Use sorted entries instead of filteredEntries
         summary: summary,
@@ -303,10 +303,10 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
           to: filters.dateTo
         }
       });
-      
+
       const filename = `party-commission-ledger-${partyName.replace(/[^a-zA-Z0-9]/g, '_')}-${new Date().toISOString().split('T')[0]}.pdf`;
       doc.save(filename);
-      
+
       console.log('✅ Professional Party Commission PDF generated successfully');
     } catch (error: any) {
       console.error('❌ Failed to generate Party Commission PDF:', error);
@@ -318,12 +318,12 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
         summaryExists: !!summary,
         selectedPartyExists: !!selectedParty
       });
-      
+
       // More specific error message
-      const errorMessage = error?.message 
-        ? `Failed to generate PDF: ${error.message}` 
+      const errorMessage = error?.message
+        ? `Failed to generate PDF: ${error.message}`
         : 'Failed to generate PDF. Please check the console for details and try again.';
-      
+
       alert(errorMessage);
     }
   };
@@ -365,29 +365,27 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
           <Users className="w-5 h-5 text-blue-600 mr-2" />
           <h2 className="text-lg font-semibold text-gray-900">Select Party</h2>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <div
             onClick={() => handlePartySelect(null)}
-            className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-              !selectedParty 
-                ? 'border-blue-500 bg-blue-50' 
+            className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${!selectedParty
+                ? 'border-blue-500 bg-blue-50'
                 : 'border-gray-200 hover:border-gray-300'
-            }`}
+              }`}
           >
             <div className="font-medium text-gray-900">All Parties</div>
             <div className="text-sm text-gray-500">View combined ledger</div>
           </div>
-          
+
           {partyCommissionInfo.map((info, index) => (
             <div
               key={info.party.id || `party-${index}`}
               onClick={() => handlePartySelect(info.party)}
-              className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                selectedParty?.id === info.party.id 
-                  ? 'border-blue-500 bg-blue-50' 
+              className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${selectedParty?.id === info.party.id
+                  ? 'border-blue-500 bg-blue-50'
                   : 'border-gray-200 hover:border-gray-300'
-              }`}
+                }`}
             >
               <div className="font-medium text-gray-900">{info.party.name}</div>
               <div className="text-sm text-gray-500">
@@ -399,7 +397,7 @@ const PartyCommissionLedger: React.FC<PartyCommissionLedgerProps> = ({ onNavigat
             </div>
           ))}
         </div>
-        
+
         {selectedParty && (
           <div className="mt-4 p-4 bg-blue-50 rounded-lg">
             <h3 className="font-medium text-blue-900">Selected: {selectedParty.name}</h3>

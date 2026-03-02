@@ -39,8 +39,9 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 const connectDB = async () => {
   try {
     const mongoURI = process.env.MONGODB_URI;
-    await mongoose.connect(mongoURI);
-    console.log('✅ Connected to MongoDB Atlas successfully');
+    const dbName = process.env.DB_NAME || 'shivash_transport';
+    await mongoose.connect(mongoURI, { dbName });
+    console.log(`✅ Connected to MongoDB database: ${dbName}`);
   } catch (error) {
     console.error('❌ MongoDB connection failed:', error);
     process.exit(1);
@@ -51,9 +52,9 @@ connectDB();
 
 // Health check
 app.get('/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
-    message: 'BRC Backend API is running',
+  res.json({
+    status: 'OK',
+    message: 'Shivash Trailor Service Backend API is running',
     timestamp: new Date().toISOString()
   });
 });
@@ -142,7 +143,7 @@ app.use('/api/auto-increment', autoIncrementRoutes);
 // Error handling
 app.use((err, req, res, next) => {
   console.error('Error:', err.stack);
-  res.status(500).json({ 
+  res.status(500).json({
     message: 'Something went wrong!',
     error: process.env.NODE_ENV === 'development' ? err.message : 'Internal server error'
   });
@@ -155,7 +156,7 @@ app.use('*', (req, res) => {
 
 // Start server
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 BRC Backend server running on port ${PORT}`);
+  console.log(`🚀 SHIVASH Backend server running on port ${PORT}`);
   console.log(`📊 Health check: http://localhost:${PORT}/health`);
 });
 

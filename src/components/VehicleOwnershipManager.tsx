@@ -3,6 +3,8 @@ import { Truck, Edit2, Save, X } from 'lucide-react';
 import { useDataStore } from '../lib/store';
 import { apiService } from '../lib/api';
 
+import { COMPANY_IDENTITY } from '../config/companyConfig';
+
 const VehicleOwnershipManager: React.FC = () => {
   const { vehicles, updateVehicle, cleanupSupplierLedgerForOwnVehicles } = useDataStore();
   const [editingVehicle, setEditingVehicle] = useState<string | null>(null);
@@ -17,9 +19,9 @@ const VehicleOwnershipManager: React.FC = () => {
     const updatedVehicle = {
       ...vehicle,
       ownership_type: tempOwnership,
-      owner_name: tempOwnership === 'own' ? 'Bhavishya Road Carriers' : vehicle.owner_name
+      owner_name: tempOwnership === 'own' ? COMPANY_IDENTITY.name : vehicle.owner_name
     };
-    
+
     try {
       const vehicleId = vehicle._id || vehicle.id;
       if (!vehicleId) {
@@ -33,10 +35,10 @@ const VehicleOwnershipManager: React.FC = () => {
       console.error('Failed to update vehicle ownership:', error);
       updateVehicle(updatedVehicle);
     }
-    
+
     // Clean up incorrect supplier ledger entries after updating ownership
     cleanupSupplierLedgerForOwnVehicles();
-    
+
     setEditingVehicle(null);
   };
 
@@ -71,7 +73,7 @@ const VehicleOwnershipManager: React.FC = () => {
                     <div className="text-sm text-gray-500">Owner: {vehicle.owner_name || 'Not specified'}</div>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center space-x-4">
                   {editingVehicle === vehicle.id ? (
                     <div className="flex items-center space-x-2">
@@ -100,15 +102,14 @@ const VehicleOwnershipManager: React.FC = () => {
                     </div>
                   ) : (
                     <div className="flex items-center space-x-2">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        vehicle.ownership_type === 'own' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-blue-100 text-blue-800'
-                      }`}>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${vehicle.ownership_type === 'own'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-blue-100 text-blue-800'
+                        }`}>
                         {vehicle.ownership_type === 'own' ? 'Own Vehicle' : 'Market Vehicle'}
                       </span>
                       <button
-                        onClick={() => handleEditOwnership(vehicle.id, vehicle.ownership_type)}
+                        onClick={() => handleEditOwnership(vehicle.id, vehicle.ownership_type || 'market')}
                         className="p-1 text-gray-600 hover:text-gray-800"
                         title="Edit ownership"
                       >
@@ -120,7 +121,7 @@ const VehicleOwnershipManager: React.FC = () => {
               </div>
             ))}
           </div>
-          
+
           {vehicles.length === 0 && (
             <div className="text-center text-gray-500 py-8">
               <Truck className="w-12 h-12 mx-auto mb-4 text-gray-300" />

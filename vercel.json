@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "name": "brc-transport-frontend",
+  "name": "shivansh-trailor-frontend",
   "builds": [
     {
       "src": "package.json",

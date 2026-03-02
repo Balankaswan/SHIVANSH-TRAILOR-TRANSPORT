@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../lib/auth';
 // Import the background image
 import truckBackground from '../assets/truck-background.jpg';
+import { COMPANY_IDENTITY } from '../config/companyConfig';
 
 const Login: React.FC = () => {
   const { login, register } = useAuth();
@@ -41,7 +42,7 @@ const Login: React.FC = () => {
   };
 
   return (
-    <div 
+    <div
       className="min-h-screen flex flex-col justify-start pt-16 pb-12 sm:px-6 lg:px-8 relative"
       style={{
         backgroundImage: `url(${truckBackground})`,
@@ -56,7 +57,7 @@ const Login: React.FC = () => {
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
         <div className="text-center">
           <h2 className="text-3xl font-extrabold text-white drop-shadow-lg">
-            BRC Transport Management
+            {COMPANY_IDENTITY.name}
           </h2>
           <p className="mt-2 text-sm text-gray-200 drop-shadow">
             {isLogin ? 'Sign in to your account' : 'Create a new account'}
