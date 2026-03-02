@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import { COMPANY_LOGO_BASE64 } from '../assets/logo';
+import { COMPANY_IDENTITY } from '../config/companyConfig';
 import type { LoadingSlip, Memo, Bill } from '../types';
 
 // Signature base64 - Add your actual signature image here
@@ -33,16 +34,16 @@ const ensurePngDataUrl = async (dataUrl: string): Promise<string> => {
   }
 };
 
-// Company details - you can modify these
+// Company details - derived from central configuration
 export const COMPANY_INFO = {
-  name: 'BHAVISHYA ROAD CARRIERS',
-  address: 'Specialist in Heavy ODC, Hydraulic, Low Bed Trailer, Flat Bed Trailer Transport & Commission Agent',
-  address2: 'FLEET OWNERS, TRANSPORT CONTRACTORS & COMMISSION AGENTS',
+  name: COMPANY_IDENTITY.name,
+  address: COMPANY_IDENTITY.tagline,
+  address2: 'FLEET OWNERS & TRANSPORT CONTRACTORS',
   address3: 'MEMBER OF ALL INDIA MOTOR TRANSPORT CONGRESS',
-  phone: 'MOB: 9824026578, 9824900776',
-  pan: 'PAN NO: BNDPK7173D',
-  location: '404, Parijaat Business Center, Nr. SP Ring Road, Aslali, Ahmedabad - 382405',
-  tagline: 'DIRECT TO AHMEDABAD JURISDICTION'
+  phone: COMPANY_IDENTITY.phone,
+  pan: COMPANY_IDENTITY.pan,
+  location: COMPANY_IDENTITY.location,
+  tagline: COMPANY_IDENTITY.tagline
 };
 
 // Utility function to format currency for PDFs
@@ -276,7 +277,7 @@ export const generateMemoPDF = async (memo: Memo, loadingSlip: LoadingSlip, bank
   pdf.setFontSize(7);
   pdf.setFont('helvetica', 'italic');
   pdf.setTextColor(100, 100, 100);
-  pdf.text('GENERATED FROM BHAVISHYA ROAD CARRIER SYSTEM', pageWidth / 2, pageHeight - 10, { align: 'center' });
+  pdf.text(`GENERATED FROM ${COMPANY_IDENTITY.name} SYSTEM`, pageWidth / 2, pageHeight - 10, { align: 'center' });
 
   // Save the PDF with specified filename format
   const filename = `Memo_${memo.memo_number}_${memo.supplier.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
@@ -450,7 +451,7 @@ export const generateLoadingSlipPDF = async (loadingSlip: LoadingSlip): Promise<
   const bankDetailsY = bankY + 15;
   pdf.text('Beneficiary Name:', 15, bankDetailsY);
   pdf.setFont('helvetica', 'normal');
-  pdf.text('BHAVISHYA ROAD CARRIERS', 80, bankDetailsY);
+  pdf.text(COMPANY_IDENTITY.name, 80, bankDetailsY);
 
   pdf.setFont('helvetica', 'bold');
   pdf.text('Account No:', 15, bankDetailsY + 6);
@@ -498,14 +499,14 @@ export const generateLoadingSlipPDF = async (loadingSlip: LoadingSlip): Promise<
   pdf.text('AUTHORISED SIGNATORY', pageWidth - 50, signatureY + 5, { align: 'center' });
 
   pdf.setFont('helvetica', 'bold');
-  pdf.text('FOR BHAVISHYA ROAD CARRIERS', pageWidth - 50, signatureY + 10, { align: 'center' });
+  pdf.text(`FOR ${COMPANY_IDENTITY.name}`, pageWidth - 50, signatureY + 10, { align: 'center' });
 
   // Footer - positioned to avoid collision with signature
   const footerY = Math.max(signatureY + 20, pageHeight - 25);
   pdf.setFontSize(7);
   pdf.setFont('helvetica', 'italic');
   pdf.setTextColor(100, 100, 100);
-  pdf.text('GENERATED FROM BHAVISHYA ROAD CARRIER SYSTEM', pageWidth / 2, footerY, { align: 'center' });
+  pdf.text(`GENERATED FROM ${COMPANY_IDENTITY.name} SYSTEM`, pageWidth / 2, footerY, { align: 'center' });
 
   // Save the PDF
   const filename = `LoadingSlip_${loadingSlip.slip_number}_${loadingSlip.party.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
@@ -554,14 +555,14 @@ export const generateBillPDF = async (bill: Bill, loadingSlip: LoadingSlip, bank
   pdf.setFontSize(20);
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(0, 70, 160);
-  pdf.text('BHAVISHYA ROAD CARRIERS', pageWidth / 2, headerY + 13, { align: 'center' });
+  pdf.text(COMPANY_IDENTITY.name, pageWidth / 2, headerY + 13, { align: 'center' });
 
   // Tagline line
   pdf.setFontSize(8);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(60, 60, 60);
-  pdf.text('Fleet Owners  •  Transport Contractors  •  Commission Agents', pageWidth / 2, headerY + 20, { align: 'center' });
-  pdf.text('404, Parijaat Business Center, Nr. SP Ring Road, Aslali, Ahmedabad - 382405', pageWidth / 2, headerY + 26, { align: 'center' });
+  pdf.text(COMPANY_IDENTITY.tagline, pageWidth / 2, headerY + 20, { align: 'center' });
+  pdf.text(COMPANY_IDENTITY.location, pageWidth / 2, headerY + 26, { align: 'center' });
 
   // Thin divider below company lines
   pdf.setLineWidth(0.3);
@@ -572,9 +573,9 @@ export const generateBillPDF = async (bill: Bill, loadingSlip: LoadingSlip, bank
   pdf.setFontSize(7.5);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(40, 40, 40);
-  pdf.text('MOB: 9824026576, 9824900776', margin + 5, headerY + 36);
+  pdf.text(`MOB: ${COMPANY_IDENTITY.phone}`, margin + 5, headerY + 36);
   pdf.text('SUBJECT TO AHMEDABAD JURISDICTION', pageWidth / 2, headerY + 36, { align: 'center' });
-  pdf.text('PAN NO: BNDPK7173D', pageWidth - margin - 5, headerY + 36, { align: 'right' });
+  pdf.text(COMPANY_IDENTITY.pan, pageWidth - margin - 5, headerY + 36, { align: 'right' });
 
   // Right meta box — Bill No / Bill Date (thin bordered grid)
   const metaBoxX = pageWidth - margin - 62;
@@ -874,7 +875,7 @@ export const generateBillPDF = async (bill: Bill, loadingSlip: LoadingSlip, bank
   pdf.setFontSize(8.5);
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(0, 0, 0);
-  pdf.text('FOR,  BHAVISHYA ROAD CARRIERS', rightCentre, bankY + 10, { align: 'center' });
+  pdf.text(`FOR,  ${COMPANY_IDENTITY.name}`, rightCentre, bankY + 10, { align: 'center' });
 
   // Signature line — only spans the RIGHT column (not full width)
   const sigLineLeft = rightColX + 10;
@@ -1068,7 +1069,7 @@ export const generatePartyCommissionLedgerPDF = async (entries: any[], summary: 
   pdf.setFontSize(7);
   pdf.setFont('helvetica', 'italic');
   pdf.setTextColor(100, 100, 100);
-  pdf.text('GENERATED FROM SHIVANSH TRAILOR TRANSPORT SYSTEM', pageWidth / 2, pageHeight - 10, { align: 'center' });
+  pdf.text(`GENERATED FROM ${COMPANY_IDENTITY.name} SYSTEM`, pageWidth / 2, pageHeight - 10, { align: 'center' });
 
   // Save the PDF
   const partyName = selectedParty ? selectedParty.party_name.replace(/[^a-zA-Z0-9]/g, '_') : 'All_Parties';
