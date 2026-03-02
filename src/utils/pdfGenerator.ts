@@ -38,12 +38,17 @@ const ensurePngDataUrl = async (dataUrl: string): Promise<string> => {
 export const COMPANY_INFO = {
   name: COMPANY_IDENTITY.name,
   address: COMPANY_IDENTITY.tagline,
-  address2: 'FLEET OWNERS & TRANSPORT CONTRACTORS',
+  location: COMPANY_IDENTITY.location,
   address3: 'MEMBER OF ALL INDIA MOTOR TRANSPORT CONGRESS',
   phone: COMPANY_IDENTITY.phone,
   pan: COMPANY_IDENTITY.pan,
-  location: COMPANY_IDENTITY.location,
-  tagline: COMPANY_IDENTITY.tagline
+  tagline: COMPANY_IDENTITY.tagline,
+  bank: {
+    beneficiary: COMPANY_IDENTITY.name,
+    accountNo: "573505000036",
+    ifsc: "ICIC0005735",
+    branch: "NAROL, AHMEDABAD"
+  }
 };
 
 // Utility function to format currency for PDFs
@@ -83,15 +88,13 @@ export const generateMemoPDF = async (memo: Memo, loadingSlip: LoadingSlip, bank
   pdf.setFontSize(8);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(0, 0, 0);
-  pdf.text(COMPANY_INFO.address, pageWidth / 2, 21, { align: 'center' });
-  pdf.text(COMPANY_INFO.address2, pageWidth / 2, 25, { align: 'center' });
-  pdf.text(COMPANY_INFO.location, pageWidth / 2, 29, { align: 'center' });
+  pdf.text(COMPANY_INFO.tagline, pageWidth / 2, 21, { align: 'center' });
+  pdf.text(COMPANY_INFO.location, pageWidth / 2, 27, { align: 'center' });
 
   // Contact details in header
   pdf.setFontSize(7);
   pdf.text(COMPANY_INFO.phone, 15, 37);
   pdf.text(COMPANY_INFO.pan, pageWidth - 15, 37, { align: 'right' });
-  pdf.text(COMPANY_INFO.tagline, pageWidth / 2, 41, { align: 'center' });
 
   // Header border - black color
   pdf.setLineWidth(1);
@@ -312,9 +315,8 @@ export const generateLoadingSlipPDF = async (loadingSlip: LoadingSlip): Promise<
   pdf.setFontSize(9);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(0, 0, 0);
-  pdf.text(COMPANY_INFO.address, pageWidth / 2, 32, { align: 'center' });
-  pdf.text(COMPANY_INFO.address2, pageWidth / 2, 37, { align: 'center' });
-  pdf.text(COMPANY_INFO.location, pageWidth / 2, 42, { align: 'center' });
+  pdf.text(COMPANY_INFO.tagline, pageWidth / 2, 32, { align: 'center' });
+  pdf.text(COMPANY_INFO.location, pageWidth / 2, 37, { align: 'center' });
 
   // Contact details in header - exact positioning
   pdf.setFontSize(8);
