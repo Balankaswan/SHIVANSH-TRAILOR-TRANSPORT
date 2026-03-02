@@ -319,7 +319,6 @@ export const generateLoadingSlipPDF = async (loadingSlip: LoadingSlip): Promise<
   // Contact details in header - exact positioning
   pdf.setFontSize(8);
   pdf.text(COMPANY_INFO.phone, 15, 52);
-  pdf.text(COMPANY_INFO.tagline, pageWidth / 2, 52, { align: 'center' });
   pdf.text(COMPANY_INFO.pan, pageWidth - 15, 52, { align: 'right' });
 
   // LOADING SLIP title with blue background and white text
@@ -456,17 +455,17 @@ export const generateLoadingSlipPDF = async (loadingSlip: LoadingSlip): Promise<
   pdf.setFont('helvetica', 'bold');
   pdf.text('Account No:', 15, bankDetailsY + 6);
   pdf.setFont('helvetica', 'normal');
-  pdf.text('231005501207', 80, bankDetailsY + 6);
+  pdf.text('573505000036', 80, bankDetailsY + 6);
 
   pdf.setFont('helvetica', 'bold');
   pdf.text('IFSC Code:', 15, bankDetailsY + 12);
   pdf.setFont('helvetica', 'normal');
-  pdf.text('ICIC0002310', 80, bankDetailsY + 12);
+  pdf.text('ICIC0005735', 80, bankDetailsY + 12);
 
   pdf.setFont('helvetica', 'bold');
   pdf.text('Branch:', 15, bankDetailsY + 18);
   pdf.setFont('helvetica', 'normal');
-  pdf.text('GHODASAR, AHMEDABAD', 80, bankDetailsY + 18);
+  pdf.text('NAROL, AHMEDABAD', 80, bankDetailsY + 18);
 
   // Terms and Conditions - exact positioning
   const termsY = bankDetailsY + 30;
